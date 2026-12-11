@@ -7,58 +7,86 @@ window.SECTIONS = [
     id:"web-hero", title:"SaaS Hero", category:"Web", type:"Hero",
     tools:["v0","Cursor","Claude","HTML"],
     prompt:
-`Role: art director at a design studio, not a template factory.
-Build an EDITORIAL HERO that reads like a printed magazine opener, not a SaaS page.
+`Role: senior product designer at a studio whose work gets featured.
+Build a HERO where a generated image, not typography, carries the design.
 
-Art direction (this is the point, do not substitute a neutral theme):
-- Paper, not white: warm bone (#F4F1EA). Ink near-black (#171310). ONE accent: oxblood (#7B2D26)
-- A real serif display (system serif) at huge scale, mixed case, tight negative tracking, with one italic phrase in the accent
-- Monospace micro-caps with wide letterspacing for the eyebrow and the index line, set against hairline rules
-- A film-grain overlay (inline SVG turbulence, multiply blend, ~5% opacity) so it never looks flat or machine-made
-- Asymmetric: masthead row, oversized headline, then a baseline-aligned row of body copy on the left and actions on the right
+The visual is the point:
+- A large rounded (26px) panel is the hero object. Fill it with a soft mesh gradient built from four big blurred colour orbs (blue, deeper blue, violet, a warm cream) layered behind a heavy blur, plus a faint grain overlay on overlay-blend so the gradient never bands
+- Stage real product UI ON the gradient: two frosted white chips floating over it with soft layered shadows and an inside top highlight. One shows a money figure with a source label; the other shows a connecting state with a live spinner
+- Flank the panel with two dimmed peeking panels so it reads as one slide of a carousel, and put a thin progress track underneath
+- Type stays plain and quiet: small letterspaced micro-caps eyebrow, a bold sans headline at -0.038em tracking, one muted line of body. The gradient does the work
 
-Motion: each headline line rises out of its own overflow mask on a stagger; body and footer fade after. Honor prefers-reduced-motion.
-Do NOT: centre everything, use a blue accent, use rounded cards, use checkmark bullet lists, or write generic SaaS filler.
+Motion: the chips drift on a slow offset float, the spinner spins, the progress track advances between slides. Honor prefers-reduced-motion.
+Do NOT: use a serif display, hairline-rule editorial layout, flat single-colour blocks, or make the type the hero.
 Output: one self-contained block, no external dependencies.`,
     code:
 `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#F4F1EA;color:#171310;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-  .grain{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.06;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .wrap{position:relative;max-width:1060px;margin:0 auto;padding:60px 40px 52px}
-  .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #D9D2C4;padding-bottom:13px}
-  .kick,.idx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase}
-  .kick{color:#7B2D26}
-  .idx{color:#9A9183}
-  h1{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(44px,8vw,100px);line-height:.95;letter-spacing:-.025em;margin:38px 0 0;max-width:13ch}
-  .l{display:block;overflow:hidden}
-  .l i{display:block;font-style:normal;transform:translateY(106%);animation:rise 1.05s cubic-bezier(.2,.9,.2,1) forwards}
-  .l:nth-child(2) i{animation-delay:.09s}
-  .l:nth-child(3) i{animation-delay:.18s}
-  .l em{font-style:italic;color:#7B2D26}
-  @keyframes rise{to{transform:none}}
-  .row{display:flex;justify-content:space-between;align-items:flex-end;gap:44px;margin-top:42px;flex-wrap:wrap;opacity:0;animation:fade .9s .6s forwards}
-  .row p{margin:0;max-width:38ch;font-size:16px;line-height:1.62;color:#5F574B}
-  .cta{display:flex;align-items:center;gap:20px}
-  .go{display:inline-flex;align-items:center;gap:11px;background:#171310;color:#F4F1EA;text-decoration:none;font-size:13.5px;letter-spacing:.02em;padding:14px 25px;border-radius:999px;transition:gap .28s cubic-bezier(.2,.8,.2,1),background .28s}
-  .go:hover{gap:17px;background:#7B2D26}
-  .link{font-size:13.5px;color:#171310;text-decoration:none;border-bottom:1px solid #C9C0AE;padding-bottom:3px;transition:border-color .2s}
-  .link:hover{border-color:#171310}
-  .feet{display:flex;gap:28px;margin-top:52px;padding-top:15px;border-top:1px solid #D9D2C4;flex-wrap:wrap;opacity:0;animation:fade .9s .78s forwards}
-  .feet b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#9A9183;font-weight:400}
-  @keyframes fade{to{opacity:1}}
-  @media(prefers-reduced-motion:reduce){.l i{transform:none;animation:none}.row,.feet{opacity:1;animation:none}}
+  body{margin:0;background:#fff;color:#0A0A0B;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:52px 32px 56px;text-align:center}
+  .eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#9B9BA3;font-weight:500}
+  h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.038em;font-weight:600;margin:16px 0 0}
+  .sub{font-size:16px;color:#6B6B75;max-width:46ch;margin:14px auto 0;line-height:1.55}
+  .rail{display:flex;align-items:stretch;justify-content:center;gap:14px;margin-top:40px}
+  .peek{flex:0 0 118px;border-radius:24px;position:relative;overflow:hidden;opacity:.5}
+  .peek span{position:absolute;inset:-40%;display:block;filter:blur(40px)}
+  .pl span{background:radial-gradient(circle at 60% 40%,#C7D2FE,#E9D5FF)}
+  .pr span{background:radial-gradient(circle at 40% 50%,#BFDBFE,#CFFAFE)}
+  .panel{position:relative;flex:1 1 auto;max-width:640px;height:420px;border-radius:26px;overflow:hidden;display:grid;place-items:center;box-shadow:0 34px 70px -34px rgba(37,99,235,.5)}
+  .mesh{position:absolute;inset:-35%;filter:blur(58px)}
+  .mesh i{position:absolute;display:block;border-radius:50%}
+  .b1{width:62%;height:70%;left:-6%;top:-10%;background:#60A5FA}
+  .b2{width:58%;height:66%;right:-8%;top:4%;background:#2563EB}
+  .b3{width:52%;height:58%;left:18%;bottom:-18%;background:#A78BFA}
+  .b4{width:40%;height:44%;right:4%;bottom:-8%;background:#FEF3C7}
+  .grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .chips{position:relative;z-index:2;width:min(320px,82%);display:flex;flex-direction:column;gap:12px}
+  .chip{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:16px;padding:11px 14px;box-shadow:0 16px 36px -14px rgba(15,23,42,.5),inset 0 1px 0 rgba(255,255,255,.8);animation:float 6s ease-in-out infinite}
+  .chip:nth-child(2){animation-delay:-3s}
+  .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .ic svg{width:18px;height:18px;color:#fff}
+  .ic.dark{background:#17171A}
+  .ic.blue{background:#2563EB}
+  .tx{flex:1;min-width:0;text-align:left}
+  .tx b{display:block;font-size:17px;letter-spacing:-.025em;font-weight:600;line-height:1.1}
+  .tx i{font-style:normal;font-size:11.5px;color:#8A8A94}
+  .tx .q{font-size:14px;font-weight:500;letter-spacing:-.01em}
+  .from{font-size:10.5px;color:#9B9BA3;white-space:nowrap}
+  .spin{width:16px;height:16px;border-radius:50%;border:2px solid #DCE0E8;border-top-color:#2563EB;animation:spin .9s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .track{max-width:640px;margin:20px auto 0;height:3px;background:#EDEDF1;border-radius:2px;overflow:hidden}
+  .track i{display:block;height:100%;width:33%;border-radius:2px;background:#17171A;animation:adv 6s cubic-bezier(.65,0,.35,1) infinite}
+  @keyframes adv{0%,10%{transform:translateX(0)}42%,58%{transform:translateX(100%)}90%,100%{transform:translateX(200%)}}
+  @media(max-width:880px){.peek{display:none}.panel{height:350px}}
+  @media(prefers-reduced-motion:reduce){.chip,.spin,.track i{animation:none}}
 </style>
 <div class="wrap">
-  <div class="grain"></div>
-  <div class="top"><span class="kick">Northwind &mdash; Signals</span><span class="idx">No. 01 / Est. 2021</span></div>
-  <h1><span class="l"><i>Know what your</i></span><span class="l"><i>numbers are</i></span><span class="l"><i><em>already saying.</em></i></span></h1>
-  <div class="row">
-    <p>Raw product events, read back to you in plain language. No dashboards to babysit, no query language to learn.</p>
-    <div class="cta"><a class="go" href="#">Start free &rarr;</a><a class="link" href="#">Book a demo</a></div>
+  <div class="eyebrow">Simple and seamless</div>
+  <h1>Connect your data in a single step.</h1>
+  <p class="sub">Secure, live data measures the health of your business, so you get the capital you deserve.</p>
+  <div class="rail">
+    <div class="peek pl"><span></span></div>
+    <div class="panel">
+      <div class="mesh"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+      <div class="grain"></div>
+      <div class="chips">
+        <div class="chip">
+          <span class="ic dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.4"/></svg></span>
+          <span class="tx"><b>$212.16</b><i>in sales</i></span>
+          <span class="from">from Payments</span>
+        </div>
+        <div class="chip">
+          <span class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 8v8l8 5 8-5V8z"/><path d="M12 12v9"/></svg></span>
+          <span class="tx"><span class="q">Connecting your account</span></span>
+          <span class="spin"></span>
+        </div>
+      </div>
+    </div>
+    <div class="peek pr"><span></span></div>
   </div>
-  <div class="feet"><b>Cedar</b><b>Halcyon</b><b>Northpeak</b><b>Verve</b><b>Lumen</b></div>
+  <div class="track"><i></i></div>
 </div>`
   },
 
@@ -392,46 +420,77 @@ Output: one self-contained block, responsive.`,
     id:"app-empty", title:"Empty State", category:"App", type:"Empty state",
     tools:["v0","Lovable","Claude","HTML"],
     prompt:
-`Role: UX designer specializing in first-run experiences.
-Build an EMPTY STATE for a feature that has no data yet (e.g. "No alerts configured").
+`Role: senior product designer. Build an EMPTY STATE that feels made by a person, not generated.
 
-Layout (centered, contained ~460px):
-- A simple line-art icon in a soft circle (drawn with SVG, no image)
-- A short, warm headline that names the situation without blame
-- One sentence explaining what will appear here and why it's useful
-- A primary CTA to create the first item + a subtle secondary "Learn how" link
+The visual is the point:
+- A collage of three tilted, overlapping cards with thick white borders and soft drop shadows, each filled with its own soft gradient so it reads as a photograph without using one
+- Scatter three hand-drawn decorations around the collage, drawn as inline SVG with rounded strokes: a lopsided yellow cross, a blue leaf/droplet, and an orange wavy blob. These are what make it feel human
+- Frame it as a real mobile screen: a status bar with time and indicators, and a back / title / add row
+- Plain bold sans beneath, a muted line of copy, and one black pill button
 
-Style:
-- Quiet, generous whitespace, app-chrome scale (not marketing)
-- One accent on the primary CTA and the icon
-- Reassuring tone — an empty state is a moment to guide, not to sell
-
-Do NOT use a sad-face or an apology. Frame it as a next step. No emoji.
-Output: one self-contained block.`,
+Motion: the collage cards bob on slow offset loops so the stack breathes. Honor prefers-reduced-motion.
+Do NOT: use a dashed-border upload box, a centred grey icon in a circle, or any flat single-colour placeholder.
+Output: one self-contained block, no external dependencies.`,
     code:
 `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{--ink:#0f1115;--muted:#6b7280;--border:#e6e8eb;--accent:#4f46e5}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
-  .es{max-width:460px;margin:0 auto;padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .ring{width:66px;height:66px;border-radius:50%;background:#eef2ff;color:var(--accent);display:flex;align-items:center;justify-content:center}
-  .ring svg{width:30px;height:30px}
-  h3{margin:6px 0 0;font-size:19px;letter-spacing:-.01em}
-  p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:42ch}
-  .cta{display:flex;gap:10px;align-items:center;margin-top:8px}
-  .btn{font:inherit;font-size:13.5px;font-weight:650;border-radius:10px;padding:10px 18px;cursor:pointer;text-decoration:none;border:1px solid transparent;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:8px}
-  .link{font-size:13.5px;color:var(--muted);text-decoration:none;font-weight:600}
-  .link:hover{color:var(--ink)}
+  body{margin:0;background:#EEF1F6;color:#0F1115;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .screen{max-width:430px;margin:0 auto;padding:22px 26px 38px}
+  .status{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:650;letter-spacing:-.01em}
+  .status .r{display:flex;align-items:center;gap:6px;color:#0F1115}
+  .status svg{width:16px;height:16px}
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+  .nav b{font-size:17px;font-weight:650;letter-spacing:-.015em}
+  .nav button{border:0;background:transparent;color:#0F1115;cursor:pointer;display:grid;place-items:center;padding:4px}
+  .nav svg{width:20px;height:20px}
+  .stage{position:relative;height:262px;margin:30px auto 0;width:276px}
+  .slot{position:absolute;display:block}
+  .s1{left:2px;top:52px;transform:rotate(-8deg)}
+  .s2{left:80px;top:0;transform:rotate(3deg);z-index:3}
+  .s3{right:0;top:116px;transform:rotate(9deg);z-index:2}
+  .ph{display:block;border-radius:20px;border:5px solid #fff;box-shadow:0 20px 38px -18px rgba(15,17,21,.45);animation:bob 7s ease-in-out infinite}
+  .p1{width:118px;height:152px;background:linear-gradient(155deg,#9FC4E8,#5B8FC9 70%,#3F6FA8)}
+  .p2{width:130px;height:168px;background:linear-gradient(160deg,#F3BACB,#B07BC4 65%,#6F4F9E);animation-delay:-2.3s}
+  .p3{width:114px;height:130px;background:linear-gradient(150deg,#C2E6CC,#79B88A 70%,#4F8C63);animation-delay:-4.6s}
+  @keyframes bob{50%{transform:translateY(-7px)}}
+  .deco{position:absolute;pointer-events:none}
+  .d1{left:-18px;top:16px;color:#F5C84C;animation:spin 14s linear infinite}
+  .d2{right:-26px;top:84px;color:#5B9BE8}
+  .d3{left:-30px;bottom:14px;color:#F0A35E;animation:spin 22s linear infinite reverse}
+  .deco svg{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h2{font-size:27px;line-height:1.14;letter-spacing:-.03em;font-weight:650;margin:34px 0 0;text-align:center}
+  p{font-size:15px;line-height:1.55;color:#646A75;margin:11px auto 0;max-width:30ch;text-align:center}
+  .cta{display:block;width:100%;margin:26px auto 0;background:#101216;color:#fff;border:0;border-radius:999px;padding:15px;font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  .cta:hover{transform:translateY(-2px)}
+  @media(prefers-reduced-motion:reduce){.ph,.d1,.d3{animation:none}}
 </style>
-<div class="es">
-  <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
-  <h3>No alerts yet</h3>
-  <p>Set a threshold once, and Northwind will ping you the moment a metric drifts — before it becomes a fire drill.</p>
-  <div class="cta">
-    <a class="btn" href="#"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create your first alert</a>
-    <a class="link" href="#">Learn how →</a>
+<div class="screen">
+  <div class="status">
+    <span>9:41</span>
+    <span class="r">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3.4" height="6" rx="1"/><rect x="7.2" y="10" width="3.4" height="10" rx="1"/><rect x="12.4" y="6" width="3.4" height="14" rx="1"/><rect x="17.6" y="3" width="3.4" height="17" rx="1" opacity=".3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+      <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="18" height="10" rx="3"/><rect x="4" y="9" width="10" height="6" rx="1.6" fill="currentColor" stroke="none"/><path d="M22.5 11v2" stroke-linecap="round"/></svg>
+    </span>
   </div>
+  <div class="nav">
+    <button aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>
+    <b>Moments</b>
+    <button aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="stage">
+    <span class="deco d1"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M8 7 26 26"/><path d="M26 8 8 25"/></svg></span>
+    <span class="deco d2"><svg width="26" height="30" viewBox="0 0 26 30" fill="currentColor"><path d="M13 1C6 9 2 14 2 19a11 11 0 0 0 22 0C24 14 20 9 13 1z"/></svg></span>
+    <span class="deco d3"><svg width="46" height="46" viewBox="0 0 46 46" fill="currentColor"><path d="M23 1c3 0 5 3 8 3s6-2 8 0 0 6 1 8 4 4 4 7-3 5-3 8 2 6 0 8-6 0-8 1-4 4-7 4-5-3-8-3-6 2-8 0 0-6-1-8-4-4-4-7 3-5 3-8-2-6 0-8 6 0 8-1 4-4 7-4z"/></svg></span>
+    <span class="slot s1"><i class="ph p1"></i></span>
+    <span class="slot s2"><i class="ph p2"></i></span>
+    <span class="slot s3"><i class="ph p3"></i></span>
+  </div>
+  <h2>Your moments start here.</h2>
+  <p>Add a few photos and we will group them into moments you can name, search and share.</p>
+  <button class="cta">Add your first photos</button>
 </div>`
   },
 
