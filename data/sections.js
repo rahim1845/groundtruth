@@ -7,148 +7,114 @@ window.SECTIONS = [
     id:"web-hero", title:"SaaS Hero", category:"Web", type:"Hero",
     tools:["v0","Cursor","Claude","HTML"],
     prompt:
-`Role: senior product designer + front-end engineer.
-Build a marketing HERO section for a B2B SaaS product.
+`Role: art director at a design studio, not a template factory.
+Build an EDITORIAL HERO that reads like a printed magazine opener, not a SaaS page.
 
-Layout (single column, centered, max-width ~880px):
-- Small pill badge above the headline ("New · <one feature>")
-- H1, 2 lines max, tight tracking, confident not shouty
-- One-sentence subhead, muted, max ~60 characters wide
-- Two CTAs inline: primary (solid) + secondary (ghost with arrow)
-- A thin trust row beneath: "Trusted by" + 4–5 muted wordmark placeholders
+Art direction (this is the point, do not substitute a neutral theme):
+- Paper, not white: warm bone (#F4F1EA). Ink near-black (#171310). ONE accent: oxblood (#7B2D26)
+- A real serif display (system serif) at huge scale, mixed case, tight negative tracking, with one italic phrase in the accent
+- Monospace micro-caps with wide letterspacing for the eyebrow and the index line, set against hairline rules
+- A film-grain overlay (inline SVG turbulence, multiply blend, ~5% opacity) so it never looks flat or machine-made
+- Asymmetric: masthead row, oversized headline, then a baseline-aligned row of body copy on the left and actions on the right
 
-Style constraints:
-- Neutral palette: white bg, near-black ink (#0f1115), one restrained accent
-- System font stack, 12–14px base, generous line-height
-- Rounded 12px, 1px hairline borders, no drop shadows on the hero itself
-- No gradients, no hero image, no emoji
-
-Do NOT: center every child arbitrarily, add stock photos, or use lorem — write real B2B copy for a product called "Northwind Analytics".
+Motion: each headline line rises out of its own overflow mask on a stagger; body and footer fade after. Honor prefers-reduced-motion.
+Do NOT: centre everything, use a blue accent, use rounded cards, use checkmark bullet lists, or write generic SaaS filler.
 Output: one self-contained block, no external dependencies.`,
     code:
 `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{--ink:#0f1115;--muted:#6b7280;--border:#e6e8eb;--accent:#111318}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
-  .hero{max-width:880px;margin:0 auto;padding:64px 24px 56px;text-align:center}
-  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
-    border:1px solid var(--border);border-radius:999px;padding:5px 12px}
-  .badge b{color:var(--ink);font-weight:600}
-  .dot{width:6px;height:6px;border-radius:50%;background:#1F45FF}
-  h1{font-size:44px;line-height:1.05;letter-spacing:-.03em;margin:20px 0 0;font-weight:700}
-  p.sub{color:var(--muted);font-size:17px;max-width:52ch;margin:16px auto 0;line-height:1.55}
-  .cta{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
-  .btn{font:inherit;font-size:14.5px;font-weight:600;border-radius:10px;padding:12px 20px;cursor:pointer;border:1px solid var(--accent);text-decoration:none}
-  .btn.p{background:var(--accent);color:#fff}
-  .btn.s{background:#fff;color:var(--ink);border-color:var(--border);display:inline-flex;align-items:center;gap:8px}
-  .trust{margin-top:44px;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-  .row{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:16px;opacity:.6}
-  .row span{font-weight:700;font-size:15px;letter-spacing:-.02em;color:var(--ink)}
+  body{margin:0;background:#F4F1EA;color:#171310;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .grain{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.06;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{position:relative;max-width:1060px;margin:0 auto;padding:60px 40px 52px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #D9D2C4;padding-bottom:13px}
+  .kick,.idx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase}
+  .kick{color:#7B2D26}
+  .idx{color:#9A9183}
+  h1{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(44px,8vw,100px);line-height:.95;letter-spacing:-.025em;margin:38px 0 0;max-width:13ch}
+  .l{display:block;overflow:hidden}
+  .l i{display:block;font-style:normal;transform:translateY(106%);animation:rise 1.05s cubic-bezier(.2,.9,.2,1) forwards}
+  .l:nth-child(2) i{animation-delay:.09s}
+  .l:nth-child(3) i{animation-delay:.18s}
+  .l em{font-style:italic;color:#7B2D26}
+  @keyframes rise{to{transform:none}}
+  .row{display:flex;justify-content:space-between;align-items:flex-end;gap:44px;margin-top:42px;flex-wrap:wrap;opacity:0;animation:fade .9s .6s forwards}
+  .row p{margin:0;max-width:38ch;font-size:16px;line-height:1.62;color:#5F574B}
+  .cta{display:flex;align-items:center;gap:20px}
+  .go{display:inline-flex;align-items:center;gap:11px;background:#171310;color:#F4F1EA;text-decoration:none;font-size:13.5px;letter-spacing:.02em;padding:14px 25px;border-radius:999px;transition:gap .28s cubic-bezier(.2,.8,.2,1),background .28s}
+  .go:hover{gap:17px;background:#7B2D26}
+  .link{font-size:13.5px;color:#171310;text-decoration:none;border-bottom:1px solid #C9C0AE;padding-bottom:3px;transition:border-color .2s}
+  .link:hover{border-color:#171310}
+  .feet{display:flex;gap:28px;margin-top:52px;padding-top:15px;border-top:1px solid #D9D2C4;flex-wrap:wrap;opacity:0;animation:fade .9s .78s forwards}
+  .feet b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#9A9183;font-weight:400}
+  @keyframes fade{to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.l i{transform:none;animation:none}.row,.feet{opacity:1;animation:none}}
 </style>
-<section class="hero">
-  <span class="badge"><span class="dot"></span><b>New</b>&nbsp;· Anomaly alerts, in real time</span>
-  <h1>Know what your numbers are doing before your customers do.</h1>
-  <p class="sub">Northwind Analytics turns raw product events into plain-language answers — no dashboards to babysit, no SQL to write.</p>
-  <div class="cta">
-    <a class="btn p" href="#">Start free</a>
-    <a class="btn s" href="#">Book a demo →</a>
+<div class="wrap">
+  <div class="grain"></div>
+  <div class="top"><span class="kick">Northwind &mdash; Signals</span><span class="idx">No. 01 / Est. 2021</span></div>
+  <h1><span class="l"><i>Know what your</i></span><span class="l"><i>numbers are</i></span><span class="l"><i><em>already saying.</em></i></span></h1>
+  <div class="row">
+    <p>Raw product events, read back to you in plain language. No dashboards to babysit, no query language to learn.</p>
+    <div class="cta"><a class="go" href="#">Start free &rarr;</a><a class="link" href="#">Book a demo</a></div>
   </div>
-  <div class="trust">Trusted by teams at</div>
-  <div class="row"><span>Cedar</span><span>Halcyon</span><span>Northpeak</span><span>Verve</span><span>Lumen</span></div>
-</section>`
+  <div class="feet"><b>Cedar</b><b>Halcyon</b><b>Northpeak</b><b>Verve</b><b>Lumen</b></div>
+</div>`
   },
 
   {
     id:"web-pricing", title:"Three-Tier Pricing", category:"Web", type:"Pricing",
     tools:["v0","Lovable","Cursor","HTML"],
     prompt:
-`Role: conversion-focused product designer.
-Build a 3-tier PRICING section.
+`Role: art director. Build a PRICING section as an editorial price list, NOT three rounded cards.
 
-Layout:
-- Section eyebrow + short H2 + one-line subhead, left or centered
-- Three cards in a row (stack on mobile): Starter / Pro / Scale
-- Middle card is emphasized: subtle accent border + "Most popular" ribbon
-- Each card: plan name, price with /mo, one-line who-it's-for, 4–5 feature bullets with check icons, one CTA button
-- Prices right-aligned to a baseline; use tabular figures
+Art direction:
+- Near-black ground (#0E0E0C), warm off-white ink (#F2EFE6), ONE acid accent (#D9F24A)
+- Serif display headline with an italic accent word; monospace micro-caps labels
+- Plans are full-width rows divided by hairlines: name and one line of qualifying copy on the left, an oversized tabular numeral on the right
+- The recommended row is marked with a small accent rule and label, not a floating badge
 
-Style:
-- Neutral, 1px borders, 14px radius, one accent for the popular card + checks
-- No gradients, no shadows except a faint one on the popular card
-- Real feature copy (seats, events/mo, support level), no lorem
-
-Do NOT make all three cards identical weight — the popular tier must read as the default choice through form, not just a label.
-Output: one self-contained block.`,
+Motion: hovering a row wipes the acid accent across it from the left and inverts the text to near-black; the price nudges. Keyboard focus does the same.
+Do NOT: use three equal cards, checkmark feature lists, badges that float above a card, or a blue accent.
+Output: one self-contained block, no external dependencies.`,
     code:
 `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{--ink:#0f1115;--muted:#6b7280;--border:#e6e8eb;--accent:#4f46e5;--bg:#fff}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-  .wrap{max-width:940px;margin:0 auto;padding:52px 24px}
-  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  h2{font-size:28px;letter-spacing:-.02em;margin:10px 0 6px}
-  .sub{color:var(--muted);margin:0 0 30px}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px;background:#fff}
-  .card.pop{border-color:var(--accent);box-shadow:0 12px 30px -16px rgba(79,70,229,.5);position:relative}
-  .ribbon{position:absolute;top:-11px;left:22px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;padding:4px 10px;border-radius:999px}
-  .pname{font-weight:700;font-size:15px}
-  .price{font-size:34px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-  .price small{font-size:14px;font-weight:500;color:var(--muted)}
-  .who{color:var(--muted);font-size:13px;margin:-6px 0 0}
-  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
-  li{display:flex;gap:9px;align-items:flex-start;color:#374151}
-  li svg{width:15px;height:15px;color:var(--accent);flex:none;margin-top:1px}
-  .btn{margin-top:auto;font:inherit;font-size:13.5px;font-weight:650;text-align:center;border-radius:10px;padding:11px;cursor:pointer;text-decoration:none;border:1px solid var(--border);color:var(--ink)}
-  .btn.p{background:var(--accent);color:#fff;border-color:transparent}
-  @media(max-width:720px){.cards{grid-template-columns:1fr}}
+  body{margin:0;background:#0E0E0C;color:#F2EFE6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:60px 40px 56px}
+  .kick{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#D9F24A}
+  h2{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(32px,4.6vw,54px);line-height:1.02;letter-spacing:-.02em;margin:18px 0 0;max-width:18ch}
+  h2 em{font-style:italic;color:#D9F24A}
+  .note{font-size:14px;color:#8E8B82;margin:16px 0 40px}
+  .rows{border-top:1px solid #26251F}
+  .r{position:relative;display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr auto;align-items:center;gap:28px;padding:26px 18px;border-bottom:1px solid #26251F;text-decoration:none;color:inherit;isolation:isolate;overflow:hidden}
+  .r::before{content:"";position:absolute;inset:0;background:#D9F24A;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.85,.2,1);z-index:-1}
+  .r:hover::before,.r:focus-visible::before{transform:none}
+  .r:hover,.r:focus-visible{color:#0E0E0C;outline:none}
+  .r:hover .d,.r:focus-visible .d{color:#2B3307}
+  .r:hover .tag,.r:focus-visible .tag{color:#0E0E0C;border-color:#0E0E0C}
+  .n{font-size:19px;font-weight:620;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+  .tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid #D9F24A;color:#D9F24A;padding:3px 7px;transition:color .3s,border-color .3s}
+  .d{font-size:14px;color:#8E8B82;line-height:1.5;transition:color .3s}
+  .v{font-family:ui-serif,Georgia,"Times New Roman",serif;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;transition:transform .5s cubic-bezier(.2,.85,.2,1);white-space:nowrap}
+  .v sub{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.1em;color:#8E8B82;vertical-align:baseline;margin-left:4px}
+  .r:hover .v,.r:focus-visible .v{transform:translateX(-6px)}
+  .r:hover .v sub,.r:focus-visible .v sub{color:#2B3307}
+  .foot{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#56544C;margin-top:26px}
+  @media(max-width:760px){.r{grid-template-columns:1fr;gap:10px}.v{justify-self:start}}
+  @media(prefers-reduced-motion:reduce){.r::before,.v{transition:none}}
 </style>
 <div class="wrap">
-  <div class="eyebrow">Pricing</div>
-  <h2>Simple plans that scale with your events.</h2>
-  <p class="sub">No per-seat surprises. Change or cancel anytime.</p>
-  <div class="cards">
-    <div class="card">
-      <div class="pname">Starter</div>
-      <div class="price">$0<small>/mo</small></div>
-      <p class="who">For side projects finding their footing.</p>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>3 seats</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>50k events / mo</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>7-day history</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Community support</li>
-      </ul>
-      <a class="btn" href="#">Get started</a>
-    </div>
-    <div class="card pop">
-      <span class="ribbon">Most popular</span>
-      <div class="pname">Pro</div>
-      <div class="price">$49<small>/mo</small></div>
-      <p class="who">For teams shipping every week.</p>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>10 seats</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>2M events / mo</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Unlimited history</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Anomaly alerts</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Priority support</li>
-      </ul>
-      <a class="btn p" href="#">Start 14-day trial</a>
-    </div>
-    <div class="card">
-      <div class="pname">Scale</div>
-      <div class="price">$199<small>/mo</small></div>
-      <p class="who">For orgs with compliance needs.</p>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Unlimited seats</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>25M events / mo</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>SSO + audit logs</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Dedicated manager</li>
-      </ul>
-      <a class="btn" href="#">Contact sales</a>
-    </div>
+  <div class="kick">Pricing</div>
+  <h2>Pay for what you <em>actually</em> send.</h2>
+  <p class="note">Metered on events ingested. Change tier or cancel on any day of the month.</p>
+  <div class="rows">
+    <a class="r" href="#"><span class="n">Starter</span><span class="d">For side projects still finding their footing. 50k events, 7-day history.</span><span class="v">$0<sub>/mo</sub></span></a>
+    <a class="r" href="#"><span class="n">Pro <span class="tag">Most teams</span></span><span class="d">For teams shipping every week. 2M events, unlimited history, anomaly alerts.</span><span class="v">$49<sub>/mo</sub></span></a>
+    <a class="r" href="#"><span class="n">Scale</span><span class="d">For orgs with compliance needs. 25M events, SSO, audit logs, a named engineer.</span><span class="v">$199<sub>/mo</sub></span></a>
   </div>
+  <div class="foot">Overage billed at $0.50 per 10k events</div>
 </div>`
   },
 
@@ -156,68 +122,82 @@ Output: one self-contained block.`,
     id:"web-bento", title:"Feature Bento", category:"Web", type:"Features",
     tools:["v0","Cursor","Claude","HTML"],
     prompt:
-`Role: product marketing designer.
-Build a FEATURE section as a bento grid (asymmetric tiles).
+`Role: art director. Build a dark BENTO section with real depth, not a grid of equal icon cards.
 
-Layout:
-- Eyebrow + H2 + one-line subhead
-- 4 tiles in a bento arrangement: one wide tile (2 cols) + three standard tiles
-- Each tile: small monochrome icon, short title, one supporting sentence
-- The wide tile gets a simple inline visual (a faux mini-chart drawn with divs/CSS, no images)
+Art direction:
+- Near-black ground with a blurred colour mesh behind the grid (violet / cyan / magenta), plus a faint grain so the gradient never bands
+- Restrained glass: translucent tiles, heavy backdrop blur, low saturation, 1px light-edge border. Glass on the tiles only, never on text
+- Variable spans: one 2x2 lead tile, one tall tile, one wide tile, two small ones. Never a uniform 3-up
+- Mixed content, not icon-title-body repeated: a live metric with an animated bar chart, a pull quote, a status tile with a pulsing dot, a sparkline
 
-Style:
-- Neutral surfaces, 1px borders, 16px radius, subtle differences in tile background to create rhythm
-- One accent used sparingly (icons + the mini-chart)
-- No gradients, no photos, no emoji
-
-Do NOT let all tiles be the same size — the asymmetry is the point.
-Output: one self-contained block, responsive (bento collapses to single column on mobile).`,
+Motion: bars grow on load with a stagger; the status dot pulses; tiles lift and their edge brightens on hover. Honor prefers-reduced-motion.
+Do NOT: use equal tiles, an icon in every tile, or a single blue accent.
+Output: one self-contained block, no external dependencies.`,
     code:
 `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{--ink:#0f1115;--muted:#6b7280;--border:#e6e8eb;--accent:#0d9488;--soft:#f7f8f8}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
-  .wrap{max-width:940px;margin:0 auto;padding:52px 24px}
-  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  h2{font-size:28px;letter-spacing:-.02em;margin:10px 0 6px}
-  .sub{color:var(--muted);margin:0 0 26px}
-  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .tile{border:1px solid var(--border);border-radius:16px;padding:20px;background:#fff;display:flex;flex-direction:column;gap:10px}
-  .tile.wide{grid-column:span 2;background:var(--soft)}
-  .ic{width:34px;height:34px;border-radius:9px;background:#ecfdf5;color:var(--accent);display:flex;align-items:center;justify-content:center}
-  .ic svg{width:18px;height:18px}
-  .tile h3{margin:2px 0 0;font-size:15.5px;letter-spacing:-.01em}
-  .tile p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
-  .chart{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:auto;padding-top:12px}
-  .chart i{flex:1;background:var(--accent);border-radius:5px 5px 0 0;opacity:.85}
-  @media(max-width:700px){.bento{grid-template-columns:1fr}.tile.wide{grid-column:auto}}
+  body{margin:0;background:#08080B;color:#EDEEF2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .stage{position:relative;padding:44px 36px 48px}
+  .mesh{position:absolute;inset:-25%;z-index:0;filter:blur(90px);opacity:.55}
+  .mesh i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+  .m1{width:46%;height:60%;left:2%;top:-6%;background:#6D28D9}
+  .m2{width:40%;height:55%;right:4%;top:10%;background:#0891B2}
+  .m3{width:34%;height:46%;left:34%;bottom:-12%;background:#BE185D}
+  .grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .head{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:space-between;gap:20px;max-width:1040px;margin:0 auto 20px}
+  .kick{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#A78BFA}
+  .head h2{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;margin:0}
+  .bento{position:relative;z-index:2;max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:116px;gap:12px}
+  .t{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);padding:18px;transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .32s,background .32s}
+  .t:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.07)}
+  .lead{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+  .tall{grid-row:span 2}
+  .wide{grid-column:span 2}
+  .lbl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#9AA0B4}
+  .big{font-size:46px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+  .delta{font-size:12px;color:#86EFAC;font-variant-numeric:tabular-nums}
+  .bars{margin-top:auto;display:flex;align-items:flex-end;gap:7px;height:84px}
+  .bars span{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#A78BFA,#4C1D95);transform-origin:bottom;transform:scaleY(.04);animation:grow .9s cubic-bezier(.2,.85,.2,1) forwards}
+  @keyframes grow{to{transform:none}}
+  .q{font-family:ui-serif,Georgia,"Times New Roman",serif;font-size:19px;line-height:1.35;letter-spacing:-.01em;margin:10px 0 0}
+  .by{font-size:11.5px;color:#9AA0B4;margin-top:12px}
+  .live{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.55);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 11px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .spark{margin-top:12px;width:100%;height:44px;display:block}
+  .spark path{fill:none;stroke:#22D3EE;stroke-width:2;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw 1.3s .2s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media(max-width:820px){.bento{grid-template-columns:repeat(2,1fr)}.lead{grid-column:span 2}.wide{grid-column:span 2}}
+  @media(prefers-reduced-motion:reduce){.bars span{transform:none;animation:none}.dot{animation:none}.spark path{stroke-dashoffset:0;animation:none}}
 </style>
-<div class="wrap">
-  <div class="eyebrow">Why teams switch</div>
-  <h2>Everything you need to trust your metrics.</h2>
-  <p class="sub">Built for the questions you actually ask on a Monday.</p>
+<div class="stage">
+  <div class="mesh"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
+  <div class="grain"></div>
+  <div class="head"><span class="kick">Why teams switch</span><h2>Everything you need to trust a number.</h2></div>
   <div class="bento">
-    <div class="tile wide">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 3-4 4 3 5-7"/></svg></div>
-      <h3>Trends that explain themselves</h3>
-      <p>Every spike comes with a plain-language reason, not just a line going up.</p>
-      <div class="chart"><i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:90%"></i><i style="height:70%"></i><i style="height:100%"></i></div>
+    <div class="t lead">
+      <div class="lbl">Events ingested / 24h</div>
+      <div class="big">1.94M</div>
+      <div class="delta">&uarr; 12.4% vs last week</div>
+      <div class="bars"><span style="height:38%;animation-delay:.05s"></span><span style="height:52%;animation-delay:.1s"></span><span style="height:44%;animation-delay:.15s"></span><span style="height:68%;animation-delay:.2s"></span><span style="height:58%;animation-delay:.25s"></span><span style="height:82%;animation-delay:.3s"></span><span style="height:100%;animation-delay:.35s"></span></div>
     </div>
-    <div class="tile">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z"/></svg></div>
-      <h3>Alerts you can trust</h3>
-      <p>Tuned thresholds, so you hear about the anomalies that matter.</p>
+    <div class="t tall">
+      <div class="lbl">In their words</div>
+      <p class="q">&ldquo;It told us about the checkout drop before support did.&rdquo;</p>
+      <div class="by">Mara Adeyemi &middot; Head of Growth, Cedar</div>
     </div>
-    <div class="tile">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-      <h3>Answers in seconds</h3>
-      <p>Ask in your own words. Get the metric, not a query builder.</p>
+    <div class="t">
+      <div class="lbl">Pipeline</div>
+      <div class="live"><span class="dot"></span>All systems nominal</div>
     </div>
-    <div class="tile">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
-      <h3>Shared, not siloed</h3>
-      <p>Everyone reads the same numbers, defined once.</p>
+    <div class="t">
+      <div class="lbl">Median query</div>
+      <div class="big" style="font-size:30px;margin-top:10px">340<span style="font-size:14px;color:#9AA0B4">ms</span></div>
+    </div>
+    <div class="t wide">
+      <div class="lbl">Signups, last 14 days</div>
+      <svg class="spark" viewBox="0 0 320 44" preserveAspectRatio="none"><path d="M2 36 L26 32 L50 34 L74 26 L98 29 L122 20 L146 23 L170 14 L194 18 L218 10 L242 13 L266 7 L290 9 L318 3"/></svg>
     </div>
   </div>
 </div>`
