@@ -84,10 +84,10 @@ a{color:inherit;text-decoration:none}
 
 /* grid + specimens */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:26px;padding:12px 0 84px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s ease,box-shadow .25s ease;perspective:1000px}
+.card{background:var(--panel);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),border-color .2s ease}
 .card.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-.card:hover{border-color:var(--line2);box-shadow:0 24px 54px -30px rgba(15,17,21,.4);transform:translateY(-3px)}
-.frame{position:relative;background:#fff;border-bottom:1px solid var(--line);height:276px;overflow:hidden;cursor:pointer;transform-style:preserve-3d;will-change:transform}
+.card:hover{border-color:var(--line2)}
+.frame{position:relative;background:#fff;height:300px;overflow:hidden}
 .frame iframe{border:0;width:100%;height:100%;display:block;background:#fff;pointer-events:none}
 .card:hover .frame iframe,.card:focus-within .frame iframe{pointer-events:auto}
 .idn{margin-left:auto;color:var(--faint);letter-spacing:.06em}
@@ -98,15 +98,16 @@ a{color:inherit;text-decoration:none}
 @keyframes sweep{0%{opacity:0;transform:translateY(0)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(238px)}}
 .openhint{position:absolute;bottom:0;right:0;z-index:4;font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:#111;background:rgba(255,255,255,.86);border-left:1px solid var(--line2);border-top:1px solid var(--line2);padding:4px 8px;opacity:0;transition:opacity .18s}
 .frame:hover .openhint{opacity:1}
-.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 13px 13px 16px}
-.openbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.cbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:9px 9px 9px 14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-top:1px solid var(--line);opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.card:hover .cbar,.card:focus-within .cbar{opacity:1;transform:none;pointer-events:auto}
+.cname{flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-family:var(--arch);font-weight:700;font-size:14.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vtick{flex:none;color:var(--cobalt);display:inline-flex}
-.vtick svg{width:13px;height:13px}
-.ctl{display:flex;gap:4px;flex:none;opacity:.5;transition:opacity .18s}
-.card:hover .ctl,.card:focus-within .ctl{opacity:1}
-.cbtn{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--grey);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,background .15s,border-color .15s}
-.cbtn:hover{color:var(--ink);background:var(--paper);border-color:var(--line2)}
-.cbtn svg{width:15px;height:15px}
+.vtick svg{width:12px;height:12px}
+.ctl{display:flex;gap:5px;flex:none}
+.cbtn{width:30px;height:30px;border:1px solid var(--line2);background:var(--paper);color:var(--grey);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.cbtn:hover{color:var(--ink);border-color:var(--ink)}
+.cbtn.copied{color:var(--cobalt);border-color:var(--cobalt)}
+.cbtn svg{width:14px;height:14px}
 .spec{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--grey);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .spec .cat{color:var(--ink);font-weight:700}
 .spec .dot{width:3px;height:3px;background:var(--line2)}
@@ -2672,12 +2673,12 @@ function render(){
       <div class="frame">
         <div class="scan"></div>
         <iframe title="${s.title} preview" sandbox="allow-scripts allow-same-origin"></iframe>
-      </div>
-      <div class="meta">
-        <button class="openbtn" data-open="${s.id}"><h3>${s.title}</h3><span class="vtick" title="Verified — this preview is the exact code">${iChk}</span></button>
-        <div class="ctl">
-          <button class="cbtn" data-replay="${s.id}" title="Replay" aria-label="Replay ${s.title}">${iReplay}</button>
-          <button class="cbtn" data-open="${s.id}" title="Open" aria-label="Open ${s.title}">${iExpand}</button>
+        <div class="cbar">
+          <span class="cname">${s.title}<span class="vtick" title="Verified — this preview is the exact code">${iChk}</span></span>
+          <span class="ctl">
+            <button class="cbtn" data-copycode="${s.id}" title="Copy code" aria-label="Copy code for ${s.title}">${iCopy}</button>
+            <button class="cbtn" data-open="${s.id}" title="Open preview" aria-label="Open ${s.title}">${iExpand}</button>
+          </span>
         </div>
       </div>`;
     grid.appendChild(card);
@@ -2689,7 +2690,7 @@ function render(){
   count.textContent=`[ ${String(list.length).padStart(2,'0')} ] sections · preview = copied code`;
   const sweep=f=>{if(rm)return;f.classList.remove('scan-run');void f.offsetWidth;f.classList.add('scan-run');setTimeout(()=>f.classList.remove('scan-run'),1200);};
   grid.querySelectorAll('[data-open]').forEach(b=>{b.addEventListener('click',()=>openSheet(b.dataset.open,b));});
-  grid.querySelectorAll('[data-replay]').forEach(b=>{b.addEventListener('click',()=>{const s=S.find(x=>x.id===b.dataset.replay),f=b.closest('.card').querySelector('.frame');f.querySelector('iframe').srcdoc=PFX+s.code;sweep(f);});});
+  grid.querySelectorAll('[data-copycode]').forEach(b=>{b.addEventListener('click',()=>{const s=S.find(x=>x.id===b.dataset.copycode);copyText(s.code,'Code copied');flash(b);});});
   grid.querySelectorAll('.card').forEach(c=>{c.addEventListener('mouseenter',()=>sweep(c.querySelector('.frame')));});
   requestAnimationFrame(fitAll);
 }
